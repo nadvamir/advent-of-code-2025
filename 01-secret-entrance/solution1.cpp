@@ -1,6 +1,75 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <vector>
+#include <cstdint>
+#include <cassert>
+#include <chrono>
+#include <sstream>
+
+int64_t solve(const std::vector<std::string>& input) {
+    int dial = 50;
+    int64_t result = 0;
+    for (const auto& line : input) {
+        const auto direction = line[0];
+        const auto steps = std::stoi(line.substr(1));
+        switch (direction) {
+            case 'L':
+                dial -= steps;
+                break;
+            case 'R':
+                dial += steps;
+                break;
+            default:
+                assert(false);
+        }
+        if (dial >= 0) dial = dial % 100;
+        else dial = (100 - (-dial) % 100) % 100;
+        if (dial == 0) ++result;
+    }
+    return result;
+}
+
+//------------------------------------------------------------------------------
+#define TEST(a) { std::cout << #a << " == " << (a) << std::endl; assert((a)); }
+
+std::vector<std::string> read_input(std::istream& is) {
+    std::vector<std::string> input;
+    std::string line;
+    while (getline(is, line)) {
+        input.push_back(line);
+    }
+    return input;
+}
+
+void test() {
+    const std::string input_text = R"_(L68
+L30
+R48
+L5
+R60
+L55
+L1
+L99
+R14
+L82
+L532)_";
+    std::istringstream is(input_text);
+    const auto input = read_input(is);
+    TEST(solve(input) == 4);
+}
+
+void run(std::istream& is) {
+    const auto input = read_input(is);
+
+    using namespace std::chrono;
+    const auto start_ts = high_resolution_clock::now();
+
+    std::cout << solve(input) << "\n";
+    
+    const auto end_ts = high_resolution_clock::now();
+    std::cout << "Elapsed time: " << duration_cast<microseconds>(end_ts - start_ts).count() << "us\n";
+}
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
@@ -13,15 +82,8 @@ int main(int argc, char* argv[]) {
         std::cerr << "Error: Could not open file " << argv[1] << std::endl;
         return 1;
     }
-    
-    std::string line;
-    int line_count = 0;
-    while (std::getline(input, line)) {
-        line_count++;
-    }
-    
-    std::cout << "Number of lines in data.in: " << line_count << std::endl;
-    
-    return 0;
+
+    test();
+    run(input);
 }
 
